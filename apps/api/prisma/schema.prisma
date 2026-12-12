@@ -1,0 +1,107 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  OWNER
+  SECURITY_ADMIN
+  IT_ADMIN
+  SUPPORT
+  AUDITOR
+  EMPLOYEE
+}
+
+enum Platform {
+  ANDROID
+  IOS
+}
+
+enum DeviceState {
+  PURCHASED
+  REGISTERED
+  ENROLLMENT_PENDING
+  ENROLLED
+  COMPLIANT
+  UNREACHABLE
+  NON_COMPLIANT
+  RECOVERY_PENDING
+  MANAGEMENT_LOST
+  RECOVERED
+  SUSPENDED
+  DECOMMISSIONED
+}
+
+model Organisation {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model OrganisationMember {
+  organisationId String @db.Uuid
+  userId         String @db.Uuid
+  role           Role
+
+  @@id([organisationId, userId])
+}
+
+model Employee {
+  id             String    @id @default(uuid()) @db.Uuid
+  organisationId String    @db.Uuid
+  fullName       String
+  email          String
+  deactivatedAt  DateTime?
+
+  @@unique([organisationId, id])
+  @@unique([organisationId, email])
+}
+
+model Device {
+  id             String      @id @default(uuid()) @db.Uuid
+  organisationId String      @db.Uuid
+  assetTag       String
+  platform       Platform
+  state          DeviceState @default(REGISTERED)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@unique([organisationId, id])
+  @@unique([organisationId, assetTag])
+}
+
+model DeviceAssignment {
+  id             String    @id @default(uuid()) @db.Uuid
+  organisationId String    @db.Uuid
+  deviceId       String    @db.Uuid
+  employeeId     String    @db.Uuid
+  assignedAt     DateTime  @default(now())
+  returnedAt     DateTime?
+
+  @@index([organisationId, deviceId])
+}
+
+model AuditLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  organisationId String   @db.Uuid
+  actorUserId    String   @db.Uuid
+  action         String
+  targetId       String?  @db.Uuid
+  createdAt      DateTime @default(now())
+
+  @@index([organisationId, createdAt])
+}
