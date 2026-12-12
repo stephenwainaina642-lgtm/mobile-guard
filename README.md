@@ -7,6 +7,6 @@ No API, login or dashboard yet.
 1. `npm install`
 2. Create database `mobileguard` and role: `CREATE ROLE mobileguard_app LOGIN PASSWORD '...';`
 3. Copy `apps/api/.env.example` to `apps/api/.env` and fill it in.
-4. In `apps/api`: `npx prisma migrate dev --create-only --name init`
-5. Append `prisma/rls.sql` to the generated `migration.sql`, then `npx prisma migrate dev`
+4. In `apps/api`: `npx prisma migrate deploy`
+5. For schema changes, use `npx prisma migrate dev --create-only` and review the SQL. New tenant tables need grants and row-level security.
 6. `npm run typecheck && npm test`

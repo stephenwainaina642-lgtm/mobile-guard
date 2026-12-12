@@ -67,6 +67,8 @@ model Employee {
   email          String
   deactivatedAt  DateTime?
 
+  assignments DeviceAssignment[]
+
   @@unique([organisationId, id])
   @@unique([organisationId, email])
 }
@@ -80,6 +82,8 @@ model Device {
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 
+  assignments DeviceAssignment[]
+
   @@unique([organisationId, id])
   @@unique([organisationId, assetTag])
 }
@@ -91,6 +95,9 @@ model DeviceAssignment {
   employeeId     String    @db.Uuid
   assignedAt     DateTime  @default(now())
   returnedAt     DateTime?
+
+  device   Device   @relation(fields: [organisationId, deviceId], references: [organisationId, id], onDelete: NoAction, onUpdate: NoAction)
+  employee Employee @relation(fields: [organisationId, employeeId], references: [organisationId, id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([organisationId, deviceId])
 }
